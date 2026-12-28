@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <title>Lovelog — Personal Memory Journal</title>
+  <meta name="description" content="Ruang hening untuk merangkai dan menghidupkan kembali kepingan memori terindah kita.">
+  {% include "partials/head_assets.html" %}
+</head>
+<body class="page-body">
+  {% include "partials/navbar.html" %}
+
+  <main class="main-full">
+    <!-- 1. Hero Showcase -->
+    <div id="home" class="scroll-anchor">
+      {% if !featured_memories.is_empty() %}
+      <section class="hero-slider" id="hero-slider" aria-roledescription="carousel" aria-label="Sorotan Memori">
+        <div class="hero-viewport">
+          {% for mem in featured_memories %}
+          <div class="hero-slide {% if loop.first %}is-active{% endif %}" data-hero-slide="{{ loop.index0 }}">
+            <img
+              src="{{ mem.hero_src() }}"
+              alt="{{ mem.display_title() }}"
+              class="hero-img"
+              {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}
+            >
+            <div class="hero-gradient"></div>
+            <div class="hero-caption-wrap">
+              <div class="hero-caption">
+                <a href="{{ mem.url() }}" class="hero-caption-link">
+                  <p class="hero-meta">
+                    {% match mem.location %}{% when Some with (loc) %}{{ loc }} — {% when None %}{% endmatch %}{{ mem.formatted_date() }}
+                  </p>
+                  <h2 class="hero-title">{{ mem.display_title() }}</h2>
+                </a>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+
+          {% if featured_memories.len() > 1 %}
+          <button type="button" class="hero-arrow hero-arrow-prev" data-hero-prev aria-label="Slide sebelumnya">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+          <button type="button" class="hero-arrow hero-arrow-next" data-hero-next aria-label="Slide berikutnya">
+            <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+
+          <div class="hero-dots">
+            {% for mem in featured_memories %}
+            <button type="button" class="hero-dot-btn" data-hero-dot="{{ loop.index0 }}" aria-label="Ke slide {{ loop.index }}" {% if loop.first %}aria-current="true"{% endif %}>
+              <span class="hero-dot {% if loop.first %}is-active{% endif %}"></span>
+            </button>
+            {% endfor %}
+          </div>
+          {% endif %}
+        </div>
+      </section>
+      {% endif %}
+    </div>
+
+    <!-- 2. Editorial Journal Quote + Transparent Collage -->
+    <div id="journal" class="scroll-anchor">
+      <section class="intro-section">
+        {% if !collage_items.is_empty() %}
+        <div class="intro-collage" aria-hidden="true">
+          <div class="intro-collage-grid">
+            {% for item in collage_items %}
+            <div
+              class="intro-collage-card {% if item.hide_mobile %}hide-mobile{% endif %}"
+              style="transform: translateY({{ item.offset }}px) rotate({{ item.rotate }}deg) scale({{ item.scale }});"
+            >
+              <img src="{{ item.src }}" alt="" loading="lazy" class="intro-collage-img">
+            </div>
+            {% endfor %}
+          </div>
+          <div class="intro-fade-top"></div>
+          <div class="intro-fade-bottom"></div>
+        </div>
+        {% endif %}
+
+        <div class="intro-copy">
+          <h1 class="intro-heading">
+            Ruang hening untuk merangkai dan menghidupkan kembali
+            <span class="intro-italic">kepingan memori terindah kita.</span>
+          </h1>
+          <p class="intro-sub">
+            Setiap momen diabadikan dengan sepenuh hati. Selamat datang di galeri kenangan ini.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    {% match error_message %}
+    {% when Some with (err) %}
+    <div class="error-wrap">
+      <div class="error-box">
+        <p class="error-title">Gagal memuat koleksi memori:</p>
+        <pre class="error-pre">{{ err }}</pre>
+      </div>
+    </div>
+    {% when None %}
+    {% endmatch %}
+
+    <!-- 3. Memory Gallery -->
+    <div id="gallery" class="scroll-anchor">
+      {% if error_message.is_none() %}
+        {% if !memories.is_empty() %}
+        <section class="gallery-section" id="memory-gallery">
+          <div class="gallery-toolbar">
+            <div>
+              <h2 class="gallery-heading">Galeri Kenangan</h2>
+              <p class="gallery-count">{{ memories.len() }} memori tersimpan</p>
+            </div>
+
+            <div class="gallery-controls">
+              <div class="search-wrap">
+                <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="gallery-search" class="search-input" placeholder="Cari memori..." aria-label="Cari memori">
+                <button type="button" id="gallery-search-clear" class="search-clear hidden" aria-label="Bersihkan pencarian">
+                  <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+              </div>
+
+              <div class="view-toggle">
+                <button type="button" id="view-compact-btn" class="view-toggle-btn is-active" aria-label="Tampilan Grid Foto" title="Grid Foto">
+                  <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </button>
+                <button type="button" id="view-editorial-btn" class="view-toggle-btn" aria-label="Tampilan Kartu Cerita" title="Kartu Cerita">
+                  <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="gallery-container" class="gallery-compact-grid">
+            {% for mem in memories %}
+              {% if loop.index0 < 12 %}
+              <button type="button" class="compact-tile" data-open-memory="{{ mem.id }}">
+                <img
+                  src="{{ mem.cover_image_url }}"
+                  alt="{{ mem.display_title() }}"
+                  class="compact-tile-img"
+                  loading="{% if loop.index0 < 3 %}eager{% else %}lazy{% endif %}"
+                >
+                <div class="compact-tile-overlay"></div>
+                <div class="compact-tile-caption">
+                  <h3 class="compact-tile-title">{{ mem.display_title() }}</h3>
+                  <div class="compact-tile-date">
+                    <svg class="icon-2xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>{{ mem.formatted_date() }}</span>
+                  </div>
+                </div>
+                {% if !mem.post_images.is_empty() %}
+                <div class="photo-count-badge">
+                  <svg class="icon-2xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                  <span>{{ mem.post_images.len() + 1 }}</span>
+                </div>
+                {% endif %}
+              </button>
+              {% endif %}
+            {% endfor %}
+          </div>
+
+          <div id="gallery-empty-search" class="gallery-empty-search hidden">
+            <p class="gallery-empty-search-text"></p>
+          </div>
+
+          <div id="gallery-load-more-wrap" class="load-more-wrap {% if memories.len() <= 12 %}hidden{% endif %}">
+            <button type="button" id="gallery-load-more-btn" class="load-more-btn">
+              <span>Lihat Lebih Banyak</span>
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+        </section>
+        {% else %}
+        <div class="empty-wrap">
+          <div class="empty-card">
+            <h3 class="empty-title">Kanvas Masih Kosong</h3>
+            <p class="empty-desc">Belum ada kepingan memori yang diabadikan di galeri ini.</p>
+          </div>
+        </div>
+        {% endif %}
+      {% endif %}
+    </div>
+  </main>
+
+  <!-- 4. Minimal Footer -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-brand">Lovelog &mdash; Memory Journal</span>
+      <div class="footer-links">
+        <a href="/#home">Home</a>
+        <a href="/#journal">Journal</a>
+        <a href="/#gallery">Gallery</a>
+        <a href="/admin/login">Admin</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Full-screen IG Modal Root -->
+  <div id="ig-modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script id="lovelog-memories-data" type="application/json">{{ memories_json|safe }}</script>
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>

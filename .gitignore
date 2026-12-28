@@ -45,3 +45,7 @@ next-env.d.ts
 # local agent skills & baseline audit logs
 /.agents/
 baseline-*.txt
+
+# rust build artifacts
+/target
+

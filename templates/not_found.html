@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <title>{{ title }}</title>
+  {% include "partials/head_assets.html" %}
+</head>
+<body class="page-body">
+  {% include "partials/navbar.html" %}
+  <main class="not-found-main">
+    <div class="not-found-card">
+      <p class="not-found-code">404</p>
+      <h1 class="not-found-title">Memori Tidak Ditemukan</h1>
+      <p class="not-found-desc">{{ message }}</p>
+      <a href="/" class="admin-primary-btn">Kembali ke Galeri</a>
+    </div>
+  </main>
+  <script src="/static/js/app.js" defer></script>
+</body>
+</html>

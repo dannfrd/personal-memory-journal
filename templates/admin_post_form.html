@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <title>{{ page_heading }} — Lovelog Studio</title>
+  <meta name="robots" content="noindex, nofollow">
+  {% include "partials/head_assets.html" %}
+</head>
+<body class="page-body">
+  {% include "partials/admin_header.html" %}
+
+  <main class="admin-main">
+    <div class="admin-container admin-container-narrow">
+      <div class="form-page-header">
+        <a href="/admin/posts" class="admin-back-link">
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          <span>Kembali ke Daftar Memori</span>
+        </a>
+        <h1 class="admin-heading-lg">{{ page_heading }}</h1>
+        <p class="admin-subheading">{{ page_subtitle }}</p>
+      </div>
+
+      <form id="memory-form" class="memory-form" data-editing="{{ is_editing }}" data-memory-id="{{ memory_id }}">
+        <!-- 1. Foto Sampul & Hero (16:9) -->
+        <div class="form-card">
+          <div class="form-card-head">
+            <div>
+              <h3 class="form-card-title">Foto Sampul &amp; Hero Slider (Wajib)</h3>
+              <p class="form-card-desc">Otomatis di-crop 16:9 untuk tampil di halaman utama dan sampul galeri (maks. 1 foto).</p>
+            </div>
+            <span class="form-badge">16:9 Crop</span>
+          </div>
+
+          <div id="cover-dropzone" class="upload-dropzone">
+            <input type="file" id="cover-file-input" accept="image/*" class="upload-input">
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+            <p class="upload-title">Klik atau tarik foto sampul untuk diunggah</p>
+            <p class="upload-hint">PNG, JPG/JPEG, WebP, AVIF, atau GIF (maks. 25MB)</p>
+            <p class="upload-crop-note">Crop 16:9 otomatis terbuka saat foto dipilih</p>
+          </div>
+
+          <div id="cover-preview-grid" class="preview-grid-single"></div>
+        </div>
+
+        <!-- 2. Album Foto Tambahan -->
+        <div class="form-card">
+          <div class="form-card-head">
+            <div>
+              <h3 class="form-card-title">Album Foto Tambahan (Opsional)</h3>
+              <p class="form-card-desc">Foto-foto tambahan yang bisa digeser pada halaman detail memori.</p>
+            </div>
+            <span class="form-badge">Album</span>
+          </div>
+
+          <div id="gallery-dropzone" class="upload-dropzone">
+            <input type="file" id="gallery-file-input" accept="image/*" multiple class="upload-input">
+            <svg class="upload-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+            <p class="upload-title">Klik atau tarik foto galeri untuk diunggah</p>
+            <p class="upload-hint">PNG, JPG/JPEG, WebP, AVIF, atau GIF (maks. 25MB per file)</p>
+          </div>
+
+          <div id="gallery-preview-grid" class="preview-grid-multi"></div>
+        </div>
+
+        <!-- 3. Detail Cerita -->
+        <div class="form-card form-fields-stack">
+          <h3 class="form-card-title">Detail Cerita</h3>
+
+          <div class="form-field">
+            <label for="mf-title" class="field-label">Judul Memori</label>
+            <input id="mf-title" type="text" value="{{ title }}" placeholder="Contoh: Senja di Pantai Bali..." class="field-input">
+          </div>
+
+          <div class="form-field">
+            <label for="mf-description" class="field-label">Cerita / Deskripsi *</label>
+            <textarea id="mf-description" rows="5" required placeholder="Tuliskan cerita di balik momen ini..." class="field-input">{{ description }}</textarea>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-field">
+              <label for="mf-date" class="field-label">Tanggal *</label>
+              <input id="mf-date" type="date" value="{{ date }}" required class="field-input">
+            </div>
+
+            <div class="form-field">
+              <label for="mf-location" class="field-label">Lokasi</label>
+              <input id="mf-location" type="text" value="{{ location }}" placeholder="Contoh: Yogyakarta" class="field-input">
+            </div>
+
+            <div class="form-field">
+              <label for="mf-mood" class="field-label">Suasana / Mood</label>
+              <input id="mf-mood" type="text" value="{{ mood }}" placeholder="Contoh: Bahagia, Tenang" class="field-input">
+            </div>
+
+            <div class="form-field">
+              <label for="mf-frame" class="field-label">Gaya Bingkai Foto</label>
+              <select id="mf-frame" class="field-input">
+                <option value="minimal" {% if frame_style == "minimal" %}selected{% endif %}>Minimal (Default)</option>
+                <option value="polaroid" {% if frame_style == "polaroid" %}selected{% endif %}>Polaroid</option>
+                <option value="film" {% if frame_style == "film" %}selected{% endif %}>Film Strip</option>
+                <option value="wavy" {% if frame_style == "wavy" %}selected{% endif %}>Wavy / Bergelombang</option>
+                <option value="stamp" {% if frame_style == "stamp" %}selected{% endif %}>Perangko / Stamp</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <a href="/admin/posts" class="btn-secondary">Batal</a>
+          <button type="submit" id="memory-submit-btn" class="btn-primary">
+            {% if is_editing %}Simpan Perubahan{% else %}Simpan Memori{% endif %}
+          </button>
+        </div>
+      </form>
+    </div>
+  </main>
+
+  <div id="cropper-modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script id="memory-form-initial" type="application/json">{{ initial_json|safe }}</script>
+  <script src="/static/js/app.js" defer></script>
+  <script src="/static/js/admin.js" defer></script>
+</body>
+</html>
