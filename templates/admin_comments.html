@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <title>Refleksi &amp; Komentar — Lovelog Studio</title>
+  <meta name="robots" content="noindex, nofollow">
+  {% include "partials/head_assets.html" %}
+</head>
+<body class="page-body">
+  {% include "partials/admin_header.html" %}
+
+  <main class="admin-main">
+    <div class="admin-container">
+      <div class="admin-top-bar">
+        <div>
+          <h1 class="admin-heading">Refleksi &amp; Komentar</h1>
+          <p class="admin-subheading">{{ comments.len() }} komentar masuk</p>
+        </div>
+      </div>
+
+      {% match error_message %}
+      {% when Some with (err) %}
+        <div class="admin-error-box">Error: {{ err }}</div>
+      {% when None %}
+        {% if comments.is_empty() %}
+        <div class="admin-table-card admin-empty-pad">Belum ada komentar.</div>
+        {% else %}
+        <div class="admin-table-card">
+          <div class="table-scroll">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Pengirim</th>
+                  <th>Komentar</th>
+                  <th>Memori</th>
+                  <th>Tanggal</th>
+                  <th class="text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for comment in comments %}
+                <tr data-comment-row="{{ comment.id }}">
+                  <td>
+                    <div class="sender-cell">
+                      {% if comment.parent_id.is_some() %}
+                      <svg class="icon-xs reply-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg>
+                      {% endif %}
+                      <span class="font-semibold">{{ comment.username }}</span>
+                    </div>
+                  </td>
+                  <td class="comment-content-cell">{{ comment.content }}</td>
+                  <td>
+                    {% match comment.memory %}
+                    {% when Some with (mem) %}
+                      <a href="{{ mem.url() }}" target="_blank" class="memory-ref-link">{{ mem.label() }}</a>
+                    {% when None %}
+                      <span class="text-muted">—</span>
+                    {% endmatch %}
+                  </td>
+                  <td class="nowrap text-muted">{{ comment.formatted_date() }}</td>
+                  <td class="text-right">
+                    <button type="button" class="icon-btn icon-btn-danger" data-delete-comment="{{ comment.id }}" title="Hapus komentar">
+                      <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endif %}
+      {% endmatch %}
+    </div>
+  </main>
+
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+  <script src="/static/js/app.js" defer></script>
+  <script src="/static/js/admin.js" defer></script>
+</body>
+</html>
